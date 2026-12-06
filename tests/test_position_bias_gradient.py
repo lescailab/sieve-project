@@ -113,13 +113,60 @@ def test_state_dict_layout_unchanged():
     assert blind.state_dict()["position_bias.weight"].shape == (32, 4)
 
 
+def _assert_close_per_bucket(grad, buckets, grad_out, rel=1e-6):
+    """
+    Compare a float32 table gradient with a float64 reference, element by element.
+
+    The tolerance of each (bucket, head) entry is proportional to the sum of the
+    absolute values it adds up, the scale of floating-point summation error,
+    so small distance buckets are held to their own magnitude and not to that
+    of the dominant cross-chromosome bucket.
+    """
+    reference = _embedding_grad(torch.zeros(grad.shape, dtype=torch.float64, device=grad.device),
+                                buckets, grad_out.double())
+    abs_sum = _embedding_grad(torch.zeros(grad.shape, dtype=torch.float64, device=grad.device),
+                              buckets, grad_out.double().abs())
+    error = (grad.double() - reference).abs()
+    assert torch.all(error <= rel * abs_sum + 1e-30), (error / abs_sum.clamp_min(1e-30)).max().item()
+
+
+def _multi_chunk_case(device):
+    # 3,000,000 pairs: two full chunks of 2**20 and a partial third chunk. The
+    # second half of the batch repeats the buckets of the first with negated
+    # gradients of large magnitude, so every bucket sum cancels to zero in exact
+    # arithmetic and any summation error is exposed against the absolute sum.
+    torch.manual_seed(0)
+    half = _buckets((1, 1000, 1000), 33, device=device)
+    small = _buckets((1, 1000, 1000), 33, seed=1, device=device)
+    buckets = torch.cat([half, half, small])
+    big = torch.randn(1, 1000, 1000, 4, device=device) * 1e3
+    grad_out = torch.cat([big, -big, torch.randn(1, 1000, 1000, 4, device=device)])
+    assert buckets.numel() > 2 * attention_module._BUCKET_GRAD_CHUNK
+    assert buckets.numel() % attention_module._BUCKET_GRAD_CHUNK != 0
+    return torch.randn(33, 4, device=device), buckets, grad_out
+
+
+@pytest.mark.parametrize("chunk", [7, 1 << 20])
+def test_gradient_accuracy_per_bucket_cpu(monkeypatch, chunk):
+    monkeypatch.setattr(attention_module, "_BUCKET_GRAD_CHUNK", chunk)
+    torch.manual_seed(0)
+    half = _buckets((2, 60, 60), 33)
+    buckets = torch.cat([half, half])
+    big = torch.randn(2, 60, 60, 4) * 1e3
+    grad_out = torch.cat([big, -big]) + torch.randn(4, 60, 60, 4)
+    weight = torch.randn(33, 4)
+    _assert_close_per_bucket(_lookup_grad(weight, buckets, grad_out), buckets, grad_out)
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
 def test_repeated_backward_is_bit_identical_on_cuda():
-    weight = torch.randn(33, 4, device="cuda")
-    buckets = _buckets((4, 500, 500), 33, device="cuda")
-    grad_out = torch.randn(4, 500, 500, 4, device="cuda")
+    weight, buckets, grad_out = _multi_chunk_case("cuda")
     first = _lookup_grad(weight, buckets, grad_out)
     for _ in range(3):
         assert torch.equal(_lookup_grad(weight, buckets, grad_out), first)
-    expected = _embedding_grad(weight, buckets, grad_out)
-    assert torch.allclose(first, expected, rtol=1e-4, atol=1e-4 * expected.abs().max().item())
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
+def test_gradient_accuracy_per_bucket_on_cuda():
+    weight, buckets, grad_out = _multi_chunk_case("cuda")
+    _assert_close_per_bucket(_lookup_grad(weight, buckets, grad_out), buckets, grad_out)
