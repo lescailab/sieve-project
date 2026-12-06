@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-06
+
+### Changed
+- Faster training: the gradient of the relative-position bias is computed as a deterministic matrix product, reducing GPU time per step and cloud cost while keeping training reproducible on a given GPU.
+
 ## [1.4.0]
 
 ### Added
