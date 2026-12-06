@@ -46,6 +46,8 @@ jobs:
           - name: Ploidy-Aware Dosage
             test-file: tests/test_ploidy_aware_dosage.py
             system-deps: libcurl4-openssl-dev
+          - name: Position Bias Gradient
+            test-file: tests/test_position_bias_gradient.py
           - name: Sex Covariate
             test-file: tests/test_sex_covariate.py
           - name: Split File Reuse

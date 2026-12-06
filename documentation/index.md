@@ -2,7 +2,7 @@
 
 <!-- BEGIN GENERATED VERSION -->
 
-**Version**: 1.4.0
+**Version**: 1.4.1
 
 **Last updated**: 2026-12-02
 

@@ -24,6 +24,50 @@ from torch import Tensor
 from src.encoding import relative_position_bucket
 
 
+# Number of variant pairs whose one-hot rows are materialised at once in the
+# backward pass of the bucket-bias lookup. 2**20 pairs keep the temporary
+# one-hot block near 140 MB for 33 buckets; larger chunks were not faster.
+_BUCKET_GRAD_CHUNK = 1 << 20
+
+
+class _BucketBiasLookup(torch.autograd.Function):
+    """
+    Bias-table lookup ``weight[buckets]`` with a deterministic, fast backward.
+
+    The forward pass is the same gather as ``nn.Embedding``. The gradient of
+    the table is the per-bucket sum of the incoming gradient. ``nn.Embedding``
+    computes that sum with a sort-based segmented reduction that slows down
+    sharply when one index dominates, as the cross-chromosome bucket does in
+    chromosome-aware attention; atomic per-bucket accumulation is fast but
+    run-to-run non-deterministic. Here each chunk of pairs is one-hot encoded
+    and reduced with a matrix product, and chunks are added in a fixed order,
+    so repeated runs on the same GPU give bit-identical gradients.
+    """
+
+    @staticmethod
+    def forward(ctx, weight: Tensor, buckets: Tensor) -> Tensor:
+        ctx.save_for_backward(buckets)
+        ctx.num_rows = weight.shape[0]
+        return weight[buckets]
+
+    @staticmethod
+    def backward(ctx, grad_output: Tensor):
+        if not ctx.needs_input_grad[0]:
+            return None, None
+        (buckets,) = ctx.saved_tensors
+        flat_buckets = buckets.reshape(-1)
+        flat_grad = grad_output.reshape(-1, grad_output.shape[-1])
+        grad_weight = flat_grad.new_zeros(ctx.num_rows, flat_grad.shape[1])
+        for start in range(0, flat_buckets.numel(), _BUCKET_GRAD_CHUNK):
+            chunk = flat_buckets[start:start + _BUCKET_GRAD_CHUNK]
+            # scatter_ writes (does not accumulate) one 1 per row, so building
+            # the one-hot block is itself deterministic.
+            one_hot = flat_grad.new_zeros(chunk.numel(), ctx.num_rows)
+            one_hot.scatter_(1, chunk.unsqueeze(1), 1.0)
+            grad_weight += one_hot.T @ flat_grad[start:start + _BUCKET_GRAD_CHUNK]
+        return grad_weight, None
+
+
 class PositionAwareSparseAttention(nn.Module):
     """
     Position-aware self-attention over variant positions.
@@ -208,7 +252,9 @@ class PositionAwareSparseAttention(nn.Module):
         # position_bias.weight: (num_position_buckets + 1, num_heads)
         # position_buckets: (batch, num_queries, num_keys)
         # Result: (batch, num_queries, num_keys, num_heads)
-        bias = self.position_bias(position_buckets)
+        # Same values as self.position_bias(position_buckets); the custom
+        # lookup only replaces how the table gradient is summed.
+        bias = _BucketBiasLookup.apply(self.position_bias.weight, position_buckets)
 
         # Permute to (batch, num_heads, num_queries, num_keys)
         bias = bias.permute(0, 3, 1, 2)
