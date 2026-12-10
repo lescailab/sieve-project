@@ -23,6 +23,8 @@ jobs:
             test-file: tests/test_chromosome_embedding.py
           - name: Chunked SIEVE Model
             test-file: tests/test_chunked_sieve.py
+          - name: CLI Version
+            test-file: tests/test_cli_version.py
           - name: Co-occurrence Audit
             test-file: tests/test_cooccurrence_audit.py
           - name: CO2 Footprint Tracking
@@ -31,6 +33,8 @@ jobs:
             test-file: tests/test_co2_report.py
           - name: Epistasis Power Analysis
             test-file: tests/test_epistasis_power.py
+          - name: Fold Reproducibility
+            test-file: tests/test_fold_reproducibility.py
           - name: Fold Config Saving
             test-file: tests/test_fold_config_saving.py
           - name: Gene Interactions

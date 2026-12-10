@@ -31,6 +31,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 import numpy as np
+from pathlib import Path
+
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 try:
     import seaborn as sns
@@ -535,6 +540,7 @@ def parse_args() -> argparse.Namespace:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--jaccard-tsv",
         required=True,

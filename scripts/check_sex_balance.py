@@ -26,6 +26,7 @@ import yaml
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from src.data.genome import get_genome_build
 from src.data.vcf_parser import load_phenotypes
@@ -37,6 +38,7 @@ def parse_args():
         description='Check sex balance across cases and controls',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    add_version_argument(parser)
 
     parser.add_argument('--sex-map', type=str, required=True,
                         help='Path to sample_sex.tsv from infer_sex.py')

@@ -18,6 +18,7 @@ import pandas as pd
 import yaml
 from tqdm import tqdm
 
+from src.cli import add_version_argument
 from src.data.annotation import map_consequence_to_severity
 from src.data.genome import get_genome_build, is_sex_chrom, normalise_chrom
 from src.data.vcf_parser import (
@@ -31,6 +32,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Extract per-sample burden counts from a validation VCF.",
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--vcf",
         type=Path,

@@ -78,6 +78,10 @@ import yaml
 from scipy.stats import fisher_exact
 from statsmodels.stats.multitest import multipletests
 
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
@@ -118,6 +122,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Aggregate gene-level interaction signals for SIEVE.",
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--preprocessed-data",
         type=Path,

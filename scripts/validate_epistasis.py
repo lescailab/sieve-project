@@ -34,12 +34,15 @@ from src.models import ChunkedSIEVEModel
 from src.data import SampleVariants
 from src.explain.counterfactual_epistasis import CounterfactualEpistasisDetector
 
+from src.cli import add_version_argument
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
         description='Validate epistatic interactions with counterfactual perturbation',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
+    add_version_argument(parser)
 
     # Required inputs
     parser.add_argument('--interactions', type=str, required=True,

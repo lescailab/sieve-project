@@ -11,6 +11,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
+
 
 def parse_args() -> argparse.Namespace:
     """Parse command-line arguments for the wrapper."""
@@ -21,6 +25,7 @@ def parse_args() -> argparse.Namespace:
         ),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--print-script-path",
         action="store_true",

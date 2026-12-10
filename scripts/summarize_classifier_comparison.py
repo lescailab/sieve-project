@@ -34,6 +34,10 @@ import yaml
 from matplotlib.backends.backend_pdf import PdfPages
 from scipy import stats
 
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
+
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -376,6 +380,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "non-linear validation results."
         ),
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--results-dir",
         type=Path,

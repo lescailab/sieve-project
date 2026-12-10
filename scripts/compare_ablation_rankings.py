@@ -54,6 +54,11 @@ import sys
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import yaml
+from pathlib import Path
+
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 
 LEVEL_ORDER = ["L0", "L1", "L2", "L3"]
@@ -498,6 +503,7 @@ def parse_args() -> argparse.Namespace:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    add_version_argument(parser)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument(
         "--ranking-dir",

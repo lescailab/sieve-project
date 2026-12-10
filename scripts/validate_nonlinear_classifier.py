@@ -71,6 +71,8 @@ except ImportError:  # pragma: no cover
 
 from src.data.vcf_parser import load_phenotypes
 
+from src.cli import add_version_argument
+
 
 LEVEL_ORDER = ["L0", "L1", "L2", "L3"]
 CLASSIFIER_ORDER = ["rf", "lr"]
@@ -110,6 +112,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Validate SIEVE gene sets with shared random-gene nulls.",
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--real-rankings-dir",
         type=Path,

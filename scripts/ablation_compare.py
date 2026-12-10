@@ -34,6 +34,11 @@ import sys
 from typing import Any, Dict, Iterable, List
 
 import yaml
+from pathlib import Path
+
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 
 AUC_KEYS = (
@@ -87,6 +92,7 @@ def parse_args() -> argparse.Namespace:
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    add_version_argument(parser)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument(
         "--run-dir",

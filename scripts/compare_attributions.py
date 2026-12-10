@@ -40,6 +40,7 @@ import yaml
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from src.data.genome import get_genome_build, is_sex_chrom
 
@@ -95,6 +96,7 @@ def parse_args() -> argparse.Namespace:
         ),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    add_version_argument(parser)
     parser.add_argument(
         '--real', type=str, required=True,
         help=(
