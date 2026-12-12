@@ -787,8 +787,10 @@ def _run_training(args, output_dir: Path) -> None:
             print(f"  Val: {len(val_chunk_idx)} chunks from {len(val_idx)} samples")
 
             # Reseed before each fold so that its shuffles, initial weights and dropout do not
-            # depend on the folds trained before it: a single training on this fold's split
-            # (--split-file) reseeds at the same point and gives the same model.
+            # depend on the folds trained before it. A single training on this fold's split
+            # (--split-file) reseeds at the same point; on CPU it reproduces the fold exactly.
+            # On CUDA, floating-point index_add_ in the chunk aggregation is not guaranteed
+            # to be deterministic, so the weights can still differ slightly.
             set_seed(args.seed)
 
             # Create data loaders with chunked processing. persistent_workers is left unset:
@@ -926,8 +928,8 @@ def _run_training(args, output_dir: Path) -> None:
         print(f"  Train: {len(train_chunk_idx)} chunks from {len(train_idx)} samples")
         print(f"  Val: {len(val_chunk_idx)} chunks from {len(val_idx)} samples")
 
-        # Same seeding point as each cross-validation fold, so a training on a fold's split
-        # reproduces that fold.
+        # Same seeding point as each cross-validation fold, so the random state matches
+        # that of the fold whose split is given (see the comment in the fold loop).
         set_seed(args.seed)
 
         # Create data loaders with chunked processing

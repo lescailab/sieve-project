@@ -1,10 +1,11 @@
 """
-A cross-validation fold is reproduced by a single training on that fold's split.
+A cross-validation fold is reproduced on CPU by a single training on that fold's split.
 
-Each fold is seeded before its data loaders and model are built, so the weights of
-fold k depend only on the seed and on the fold's partition, not on the folds trained
-before it. A single training given the fold's ``fold_info.yaml`` through
-``--split-file`` must therefore give the same best model, weight for weight.
+Each fold is seeded before its data loaders and model are built, so the random state
+of fold k depends only on the seed, not on the folds trained before it. On CPU, a
+single training given the fold's ``fold_info.yaml`` through ``--split-file`` must
+therefore give the same best model, weight for weight. CUDA is not covered: its
+floating-point index_add_ is not guaranteed to be deterministic.
 """
 
 import sys
