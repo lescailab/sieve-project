@@ -26,6 +26,7 @@ import torch
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from src.data import build_sample_variants
 from src.data.genome import get_genome_build
@@ -61,6 +62,7 @@ def parse_args():
         description='Preprocess VCF data for SIEVE training',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
+    add_version_argument(parser)
 
     parser.add_argument('--vcf', type=str, required=True,
                         help='Path to VCF file')

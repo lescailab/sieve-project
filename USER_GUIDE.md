@@ -36,9 +36,9 @@ fail the build.
 
 <!-- BEGIN GENERATED VERSION -->
 
-**Version**: 1.4.1
+**Version**: 1.4.2
 
-**Last updated**: 2026-12-02
+**Last updated**: 2026-12-06
 
 <!-- END GENERATED VERSION -->
 

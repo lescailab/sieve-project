@@ -5,8 +5,8 @@ title: "SIEVE: Sparse Interpretable Exome Variant Explainer"
 authors:
   - family-names: Lescai
     given-names: Francesco
-version: 1.4.1
-date-released: 2026-12-06
+version: 1.4.2
+date-released: 2026-12-12
 license: GPL-3.0-or-later
 repository-code: "https://github.com/lescailab/sieve-project"
 keywords:

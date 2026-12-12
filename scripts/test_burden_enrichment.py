@@ -23,6 +23,8 @@ from statsmodels.stats.multitest import multipletests
 
 from src.data.vcf_parser import load_phenotypes
 
+from src.cli import add_version_argument
+
 logger = logging.getLogger(__name__)
 
 CORRECTION_LABELS = {
@@ -65,6 +67,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Test burden enrichment of SIEVE gene sets vs random permutations.",
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--burden-dir",
         type=Path,

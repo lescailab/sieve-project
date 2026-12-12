@@ -11,6 +11,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
+
 
 RUN_COLUMNS = [
     "stage",
@@ -58,6 +62,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         description="Compile SIEVE CodeCarbon measurements into Markdown and CSV reports.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--input",
         dest="inputs",

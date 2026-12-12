@@ -21,8 +21,12 @@ CONDA_DIR="$PROJECT_DIR/conda"
 CROOT="/tmp/sieve-conda-bld"
 TEST_OUTPUT="/tmp/sieve_train_cuda_test"
 
-# ── read version from meta.yaml ────────────────────────────────────────────
-VERSION=$(grep '^{%' "$CONDA_DIR/meta.yaml" | grep 'set version' | sed 's/.*"\(.*\)".*/\1/')
+# ── read version from src/__init__.py, the source meta.yaml reads it from ──
+VERSION=$(sed -n 's/^__version__ *= *"\([^"]*\)".*/\1/p' "$PROJECT_DIR/src/__init__.py")
+if [[ -z "$VERSION" ]]; then
+    echo "ERROR: could not read __version__ from $PROJECT_DIR/src/__init__.py" >&2
+    exit 1
+fi
 TEST_ENV="sieve_test_${VERSION}"
 
 CHANNELS="-c pytorch -c nvidia -c bioconda -c conda-forge"

@@ -13,11 +13,14 @@ import pandas as pd
 
 from src.data.genome import get_genome_build, is_sex_chrom, normalise_chrom
 
+from src.cli import add_version_argument
+
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Generate gene list TSV from SIEVE variant rankings.",
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--variant-rankings",
         type=Path,

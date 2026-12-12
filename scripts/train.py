@@ -27,6 +27,7 @@ import yaml
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from src.data import build_sample_variants
 from src.co2footprint import run_with_co2_tracking
@@ -57,6 +58,7 @@ def parse_args():
         description='Train SIEVE model on VCF data',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
+    add_version_argument(parser)
 
     # Data arguments
     parser.add_argument('--vcf', type=str, default=None,
@@ -784,7 +786,16 @@ def _run_training(args, output_dir: Path) -> None:
             print(f"  Train: {len(train_chunk_idx)} chunks from {len(train_idx)} samples")
             print(f"  Val: {len(val_chunk_idx)} chunks from {len(val_idx)} samples")
 
-            # Create data loaders with chunked processing
+            # Reseed before each fold so that its shuffles, initial weights and dropout do not
+            # depend on the folds trained before it. A single training on this fold's split
+            # (--split-file) reseeds at the same point; on CPU it reproduces the fold exactly.
+            # On CUDA, floating-point index_add_ in the chunk aggregation is not guaranteed
+            # to be deterministic, so the weights can still differ slightly.
+            set_seed(args.seed)
+
+            # Create data loaders with chunked processing. persistent_workers is left unset:
+            # each pass over a loader draws its worker seed from the global generator, so
+            # keeping workers alive across epochs would make results depend on --num-workers.
             from torch.utils.data import DataLoader, Subset
             train_dataset = Subset(dataset, train_chunk_idx)
             val_dataset = Subset(dataset, val_chunk_idx)
@@ -916,6 +927,10 @@ def _run_training(args, output_dir: Path) -> None:
         print(f"\nChunk-level split:")
         print(f"  Train: {len(train_chunk_idx)} chunks from {len(train_idx)} samples")
         print(f"  Val: {len(val_chunk_idx)} chunks from {len(val_idx)} samples")
+
+        # Same seeding point as each cross-validation fold, so the random state matches
+        # that of the fold whose split is given (see the comment in the fold loop).
+        set_seed(args.seed)
 
         # Create data loaders with chunked processing
         from torch.utils.data import DataLoader, Subset

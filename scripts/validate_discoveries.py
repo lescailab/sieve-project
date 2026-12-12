@@ -26,12 +26,15 @@ import json
 
 from src.explain.biological_validation import BiologicalValidator
 
+from src.cli import add_version_argument
+
 
 def parse_args():
     parser = argparse.ArgumentParser(
         description='Validate SIEVE discoveries against biological databases',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
+    add_version_argument(parser)
 
     # Required inputs
     parser.add_argument('--variant-rankings', type=str, required=True,

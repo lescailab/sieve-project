@@ -34,6 +34,10 @@ import numpy as np
 import pandas as pd
 import yaml
 
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
+
 try:
     import seaborn as sns
 
@@ -77,6 +81,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         description="Collect and plot validation burden results across annotation levels.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--input-dirs",
         nargs="+",

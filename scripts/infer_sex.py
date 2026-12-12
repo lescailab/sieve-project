@@ -30,6 +30,7 @@ import pandas as pd
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from src.data.genome import (
     GenomeBuild,
@@ -45,6 +46,7 @@ def parse_args():
         description='Infer genetic sex from X chromosome heterozygosity',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    add_version_argument(parser)
 
     parser.add_argument('--vcf', type=str, required=True,
                         help='Path to multi-sample VCF file')

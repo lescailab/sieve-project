@@ -26,6 +26,10 @@ import numpy as np
 import torch
 import yaml
 
+# Make the repository's src/ importable when the script is run directly.
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
+
 # Ensure project root is on sys.path so torch.load can reconstruct dataclasses
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -72,6 +76,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Audit variant co-occurrence structure for epistasis detection."
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--preprocessed-data",
         type=str,

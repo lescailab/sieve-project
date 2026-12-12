@@ -41,6 +41,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from src.data.covariates import _normalise_pc_columns, compute_file_sha256
 
@@ -440,6 +441,7 @@ def parse_args():
         description='Create null baseline datasets with permuted labels',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
+    add_version_argument(parser)
 
     parser.add_argument('--input', type=str, required=True,
                        help='Path to original preprocessed data (.pt file)')

@@ -42,6 +42,7 @@ import pandas as pd
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from src.data.genome import (
     GenomeBuild,
@@ -84,6 +85,7 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description='Correct chrX ploidy bias in SIEVE variant attributions',
     )
+    add_version_argument(parser)
 
     parser.add_argument('--rankings', type=str, required=True,
                         help='Path to variant rankings CSV')

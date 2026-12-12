@@ -38,6 +38,7 @@ from scipy.stats import hypergeom, ks_2samp, mannwhitneyu, rankdata
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from scripts.compare_attributions import _bh_fdr
 from src.data.genome import get_genome_build, is_sex_chrom, normalise_chrom
@@ -60,6 +61,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ),
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    add_version_argument(parser)
     parser.add_argument(
         "--real-rankings",
         type=Path,

@@ -50,6 +50,7 @@ import numpy as np
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from src.cli import add_version_argument
 
 from src.co2footprint import run_with_co2_tracking
 from src.data.covariates import attach_pc_covariates_to_samples, load_pc_map
@@ -75,6 +76,7 @@ def parse_args():
         description='Run explainability analysis on trained SIEVE model',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
+    add_version_argument(parser)
 
     # Model input
     model_group = parser.add_mutually_exclusive_group(required=True)
