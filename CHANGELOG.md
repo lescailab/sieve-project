@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.4.2]
 
 ### Changed
-- Cross-validation seeds each fold, so a fold's random state no longer depends on the folds trained before it.
+- Cross-validation reseeds before each fold. On CPU, a single training on a fold's split (`--split-file`) reproduces that fold exactly.
 
 ### Added
 - `--version` on every command-line tool.
