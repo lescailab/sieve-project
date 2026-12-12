@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.4.2]
+## [1.4.2] - 2026-12-12
 
 ### Changed
 - Cross-validation reseeds before each fold. On CPU, a single training on a fold's split (`--split-file`) reproduces that fold exactly.
